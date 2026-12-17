@@ -30,3 +30,8 @@ resource "docker_volume" "postgres_data" {
   count = local.ide_enabled ? 1 : 0
   name  = "${var.project_name}-postgres-data"
 }
+
+resource "docker_volume" "sagittarius_storage" {
+  count = local.ide_enabled ? 1 : 0
+  name  = "${var.project_name}-sagittarius-storage"
+}

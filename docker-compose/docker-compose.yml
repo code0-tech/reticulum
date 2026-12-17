@@ -42,6 +42,7 @@ services:
       INITIAL_RUNTIME_TOKEN: ${INITIAL_RUNTIME_TOKEN}
       SAGITTARIUS_CONFIG_FILES: /tmp/generated-configs/sagittarius.sagittarius.yml,/tmp/generated-configs/sagittarius.sagittarius-web.yml
     volumes:
+      - sagittarius-storage:/sagittarius/storage
       - generated-configs:/tmp/generated-configs:ro
     restart: unless-stopped
     healthcheck:
@@ -58,6 +59,7 @@ services:
       sagittarius-rails-web:
         condition: service_healthy
     volumes:
+      - sagittarius-storage:/sagittarius/storage
       - generated-configs:/tmp/generated-configs:ro
     environment:
       SAGITTARIUS_CONFIG_FILES: /tmp/generated-configs/sagittarius.sagittarius.yml,/tmp/generated-configs/sagittarius.sagittarius-background.yml
@@ -75,12 +77,23 @@ services:
       sagittarius-rails-web:
         condition: service_healthy
     volumes:
+      - sagittarius-storage:/sagittarius/storage
       - generated-configs:/tmp/generated-configs:ro
     environment:
       SAGITTARIUS_CONFIG_FILES: /tmp/generated-configs/sagittarius.sagittarius.yml,/tmp/generated-configs/sagittarius.sagittarius-grpc.yml
     command:
       - bin/grpc_server
     restart: unless-stopped
+    # Aquila dials this gRPC port on startup and only retries for a bounded
+    # window before crash-looping, so gate dependents on the port actually
+    # accepting connections rather than merely the container having started.
+    # Ruby ships in the sagittarius image; a successful TCP connect is enough.
+    healthcheck:
+      test: ["CMD-SHELL", "ruby -rsocket -e 'TCPSocket.new(\"sagittarius-grpc\", 50051).close'"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     profiles:
       - ide
 
@@ -206,7 +219,15 @@ services:
         condition: service_completed_successfully
       nats:
         condition: service_started
-    image: ${IMAGE_REGISTRY}/aquila:${IMAGE_TAG}
+      # Sagittarius (Rails + gRPC) boots far slower than Aquila; without this
+      # Aquila dials a dead port, exhausts its bounded connect retries, and
+      # crash-loops until Sagittarius happens to win the race. Wait for the
+      # gRPC port to accept connections before starting. Gated on the ide
+      # profile at render time: a runtime-only stack has no sagittarius-grpc to
+      # depend on (and compose would reject a depends_on on an absent service).
+{% if "ide" in compose_profiles | split(pat=",") %}      sagittarius-grpc:
+        condition: service_healthy
+{% endif %}    image: ${IMAGE_REGISTRY}/aquila:${IMAGE_TAG}
     environment:
       AQUILA_CONFIG_PATH: /tmp/generated-configs/aquila.aquila.yml
       AQUILA_SERVICE_CONFIG_PATH: /tmp/generated-configs/aquila.service.configuration.json
@@ -266,6 +287,7 @@ services:
 volumes:
   generated-configs:
   postgres-data:
+  sagittarius-storage:
 
 networks:
   aquila:

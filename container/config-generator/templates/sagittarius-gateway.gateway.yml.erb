@@ -22,3 +22,16 @@ grpc:
   port: 50051
   host: 0.0.0.0
   with_health_service: <%= env('SAGITTARIUS_GATEWAY_GRPC_HEALTH_SERVICE', 'false') %>
+
+# HTTP ingress for file uploads and downloads, reached through nginx (`/storage_objects/*`).
+http:
+  enabled: true
+  port: <%= env('SAGITTARIUS_GATEWAY_HTTP_PORT', '8080') %>
+  host: 0.0.0.0
+
+<% rails_url = "http://#{env!('SAGITTARIUS_RAILS_HOST')}:#{env!('SAGITTARIUS_RAILS_PORT')}" -%>
+files:
+  rails_upload_url: "<%= rails_url %>/files/upload"
+  rails_storage_upload_url: "<%= rails_url %>/storage_objects/upload"
+  rails_storage_download_url: "<%= rails_url %>/storage_objects/download"
+  max_file_size_bytes: <%= env('SAGITTARIUS_FILE_MAX_SIZE_BYTES', '104857600') %>

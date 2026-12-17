@@ -44,6 +44,11 @@ resource "docker_container" "sagittarius_rails_web" {
   }
 
   volumes {
+    volume_name    = docker_volume.sagittarius_storage[0].name
+    container_path = "/sagittarius/storage"
+  }
+
+  volumes {
     volume_name    = docker_volume.generated_configs.name
     container_path = "/tmp/generated-configs"
     read_only      = true
@@ -97,6 +102,11 @@ resource "docker_container" "sagittarius_rails_background" {
   }
 
   volumes {
+    volume_name    = docker_volume.sagittarius_storage[0].name
+    container_path = "/sagittarius/storage"
+  }
+
+  volumes {
     volume_name    = docker_volume.generated_configs.name
     container_path = "/tmp/generated-configs"
     read_only      = true
@@ -141,6 +151,11 @@ resource "docker_container" "sagittarius_grpc" {
       file = "/tmp/sagittarius.terraform-additional.yml"
       content = var.additional_sagittarius_config
     }
+  }
+
+  volumes {
+    volume_name    = docker_volume.sagittarius_storage[0].name
+    container_path = "/sagittarius/storage"
   }
 
   volumes {
