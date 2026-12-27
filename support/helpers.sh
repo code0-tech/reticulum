@@ -50,6 +50,14 @@ function build_image() {
     build_args+=" --label org.opencontainers.image.version=$(get_component_version $image)"
   fi
 
+  for digest_file in digest-*-"${PLATFORM}"; do
+    [ -e "$digest_file" ] || continue
+    base=${digest_file#digest-}
+    base=${base%-"${PLATFORM}"}
+    base_arg=$(echo "$base" | tr 'a-z-' 'A-Z_')_TAG
+    build_args+=" --build-arg $base_arg=$reticulum_tag@$(cat $digest_file)"
+  done
+
   docker buildx build \
     -t "ghcr.io/code0-tech/reticulum/ci-builds/$image$reticulum_push_tag" \
     -f "container/$image/Dockerfile" \
@@ -66,6 +74,12 @@ function extract_version_from_image() {
     "ghcr.io/code0-tech/reticulum/ci-builds/$image@$config_sha" \
     --raw \
     | jq -r '.config.Labels["org.opencontainers.image.version"] // ""'
+}
+
+function write_digest() {
+  image=$1
+  platform=$2
+  jq -r '."containerimage.digest"' manifest-${CI_JOB_ID}.json > "digest-$image-$platform"
 }
 
 function create_manifest() {

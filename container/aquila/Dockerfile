@@ -1,6 +1,7 @@
 ARG RETICULUM_IMAGE_TAG=local
+ARG RUST_TAG=$RETICULUM_IMAGE_TAG
 
-FROM ghcr.io/code0-tech/reticulum/ci-builds/rust:$RETICULUM_IMAGE_TAG AS chef
+FROM ghcr.io/code0-tech/reticulum/ci-builds/rust:$RUST_TAG AS chef
 WORKDIR /aquila
 
 FROM chef AS planner

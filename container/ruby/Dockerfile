@@ -1,6 +1,7 @@
 ARG RETICULUM_IMAGE_TAG=local
+ARG MISE_TAG=$RETICULUM_IMAGE_TAG
 
-FROM ghcr.io/code0-tech/reticulum/ci-builds/mise:$RETICULUM_IMAGE_TAG
+FROM ghcr.io/code0-tech/reticulum/ci-builds/mise:$MISE_TAG
 
 ARG RUBY_VERSION=3.4.13
 LABEL org.opencontainers.image.version=$RUBY_VERSION
