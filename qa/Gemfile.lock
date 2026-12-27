@@ -109,7 +109,7 @@ GEM
       logger (~> 1.4)
       rubyzip (>= 1.2.2, < 4.0)
       websocket (~> 1.0)
-    semantic_logger (5.4.0)
+    semantic_logger (6.0.0)
       concurrent-ruby (~> 1.0)
       logger (~> 1.5)
     timeout (0.6.1)
@@ -135,7 +135,7 @@ DEPENDENCIES
   rspec_junit_formatter (~> 0.8)
   rubocop (~> 1.92)
   selenium-webdriver (~> 4.52)
-  semantic_logger (~> 5.2)
+  semantic_logger (~> 6.0)
   zeitwerk (~> 2.8)
 
 BUNDLED WITH
