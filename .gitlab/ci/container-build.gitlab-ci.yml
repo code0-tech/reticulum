@@ -8,6 +8,11 @@
   stage: container
   variables:
     LABEL_PIPELINE_ID: 'false'
+    # Pin BuildKit to v0.33.0. v0.33.1 changed image source cache keys to bind to
+    # the verified base image descriptor instead of DiffIDs,
+    # which breaks caching of derived images whose base index digest churns every pipeline.
+    # renovate: datasource=docker depName=moby/buildkit
+    BUILDKIT_VERSION: v0.33.0
   before_script:
     - source support/helpers.sh
     - docker_login
