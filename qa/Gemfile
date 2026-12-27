@@ -14,4 +14,4 @@ gem 'rubocop', '~> 1.92'
 
 gem 'zeitwerk', '~> 2.8'
 
-gem 'semantic_logger', '~> 5.2', require: 'semantic_logger/sync'
+gem 'semantic_logger', '~> 6.0', require: 'semantic_logger/sync'
