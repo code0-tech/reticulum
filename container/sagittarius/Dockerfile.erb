@@ -1,7 +1,9 @@
 ARG RETICULUM_IMAGE_TAG=local
+ARG POSTGRESQL_TAG=$RETICULUM_IMAGE_TAG
+ARG RUBY_TAG=$RETICULUM_IMAGE_TAG
 
-FROM ghcr.io/code0-tech/reticulum/ci-builds/postgresql:$RETICULUM_IMAGE_TAG AS pg_image
-FROM ghcr.io/code0-tech/reticulum/ci-builds/ruby:$RETICULUM_IMAGE_TAG
+FROM ghcr.io/code0-tech/reticulum/ci-builds/postgresql:$POSTGRESQL_TAG AS pg_image
+FROM ghcr.io/code0-tech/reticulum/ci-builds/ruby:$RUBY_TAG
 
 # libressl-dev needed for building pg gem
 # libc6-compat needed for grpc

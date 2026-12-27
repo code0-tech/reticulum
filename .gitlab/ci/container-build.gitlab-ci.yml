@@ -52,10 +52,12 @@
       ""
       2>&1 | tee build_output
     - extract_version_from_image $image | tee version_label
+    - write_digest $image $PLATFORM
   artifacts:
     paths:
       - version_label
       - manifest-*.json
+      - digest-*
     expire_in: 1 day
 
 .variant-image-build-base:
@@ -82,10 +84,12 @@
       ""
       2>&1 | tee build_output
     - extract_version_from_image $image | tee version_label
+    - write_digest ${image}-${VARIANT} $PLATFORM
   artifacts:
     paths:
       - version_label
       - manifest-*.json
+      - digest-*
     expire_in: 1 day
 
 .manifest-create-base:
@@ -95,6 +99,11 @@
     PLATFORM: amd64
   script:
     - create_manifest $image $(get_image_tag $RETICULUM_CONTAINER_VERSION $VARIANT)
+  artifacts:
+    # pass-through from the container jobs
+    paths:
+      - digest-*
+    expire_in: 1 day
 
 container:mise:
   extends:

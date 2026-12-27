@@ -1,6 +1,7 @@
 ARG RETICULUM_IMAGE_TAG=local
+ARG RUBY_TAG=$RETICULUM_IMAGE_TAG
 
-FROM ghcr.io/code0-tech/reticulum/ci-builds/ruby:$RETICULUM_IMAGE_TAG
+FROM ghcr.io/code0-tech/reticulum/ci-builds/ruby:$RUBY_TAG
 
 ARG RETICULUM_IMAGE_TAG=local
 LABEL org.opencontainers.image.version=$RETICULUM_IMAGE_TAG

@@ -1,6 +1,7 @@
 ARG RETICULUM_IMAGE_TAG=local
+ARG MISE_TAG=$RETICULUM_IMAGE_TAG
 
-FROM ghcr.io/code0-tech/reticulum/ci-builds/mise:$RETICULUM_IMAGE_TAG
+FROM ghcr.io/code0-tech/reticulum/ci-builds/mise:$MISE_TAG
 
 ARG RUST_VERSION=1.96
 LABEL org.opencontainers.image.version=$RUST_VERSION

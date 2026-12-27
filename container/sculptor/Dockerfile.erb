@@ -1,6 +1,7 @@
 ARG RETICULUM_IMAGE_TAG=local
+ARG NODE_TAG=$RETICULUM_IMAGE_TAG
 
-FROM ghcr.io/code0-tech/reticulum/ci-builds/node:$RETICULUM_IMAGE_TAG AS build
+FROM ghcr.io/code0-tech/reticulum/ci-builds/node:$NODE_TAG AS build
 
 WORKDIR /sculptor
 
@@ -41,7 +42,7 @@ RUN npm version --git-tag-version=false $RETICULUM_IMAGE_TAG
 
 RUN npm run build
 
-FROM ghcr.io/code0-tech/reticulum/ci-builds/node:$RETICULUM_IMAGE_TAG
+FROM ghcr.io/code0-tech/reticulum/ci-builds/node:$NODE_TAG
 
 WORKDIR /sculptor
 
