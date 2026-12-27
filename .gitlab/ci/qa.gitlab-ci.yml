@@ -10,7 +10,7 @@
     - generate-environment
   services:
     - !reference [.dind, services]
-    - name: selenium/standalone-firefox:160.0-20261212
+    - name: selenium/standalone-firefox:162.0-20261212
       alias: selenium
   variables:
     QA_BASE_URL: "http://docker"
