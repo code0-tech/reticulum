@@ -1,8 +1,8 @@
 # Release the project file system
 
 Use the eight `feat/file-system` branches together. This plan covers the dynamic runtime.
-The versions below are release targets as of 31 December 2026. Tucana 1.1.1 is published
-from `feat/file-system` and used by the branches. Pre-merge releases are tagged on
+The versions below are release targets as of 31 December 2026. Tucana 1.1.1 and
+Hercules 1.10.0 are published from `feat/file-system` and used by the branches. Pre-merge releases are tagged on
 `feat/file-system`. Only the final version is merged into `main`.
 
 ## Release order
@@ -13,8 +13,8 @@ from `feat/file-system` and used by the branches. Pre-merge releases are tagged 
 | 2a | Build **Sagittarius, Aquila and Taurus** | A working core file system without any external action service. | Refresh all three Cargo locks against the registry, keeping older transitive versions where required. Refresh the Rails bundle. Test clean builds with local patches disabled. |
 | 2b | [Triangulum](https://github.com/code0-tech/triangulum/blob/main/gem/triangulum.gemspec) **v0.43.0** suggested, alongside 2a | A clean Rails dependency resolution. The branch temporarily relaxes the gem dependency. | The published 0.42.0 gem still restricts Tucana to 0.x. Test the validator with 1.1.1, allow that version in the gem, update Sagittarius from 0.41.0, remove `RelaxTriangulumTucanaRequirement` and regenerate `Gemfile.lock`. |
 | 3 | [code0-definition](https://github.com/code0-tech/code0-definition/blob/main/collector.toml) **def-0.0.40** suggested | One shared FILE schema for SDK generators and the runtime. | Point the Taurus producer at the reviewed revision before generating the archive. The collector defaults to `main`. Inspect `definitions/taurus-file.json` in `definitions.zip` for all 19 functions and the stored reference shape below. |
-| 4 | [Hercules](https://github.com/code0-tech/hercules/blob/feat/file-system/.github/workflows/publish.yml) **2.0.0** suggested | Publish `@code0-tech/hercules` on npm, `code0-hercules` on PyPI, then `hercules-macros` before `hercules-sdk` on crates.io. The language jobs can run concurrently. | Use a major bump from 1.9.0 because inline FILE values break. Run the SDK checks below **before** tagging. Only the npm SDK is required for the three migrated actions. |
-| 5 | Rebuild **Centaurus S3, Slack and SMTP**, then assemble the stack in **Reticulum** | Registry-only action builds and a deployable image set. | Replace both `file:vendor/` pins in each action with the published npm versions. Refresh the locks, remove the Docker tarball copies and the preparation script, then run clean installs, builds, tests and lint. |
+| 4 | [Hercules](https://github.com/code0-tech/hercules/blob/feat/file-system/.github/workflows/publish.yml) **1.10.0** from the file branch, published | Publish `@code0-tech/hercules` on npm, `code0-hercules` on PyPI, then `hercules-macros` before `hercules-sdk` on crates.io. The language jobs can run concurrently. | Inline FILE values break: actions on `^1.9.0` receive 1.10.0 with their next lock update. Run the SDK checks below **before** tagging an adjustment. Only the npm SDK is required for the three migrated actions. |
+| 5 | Rebuild **Centaurus S3, Slack and SMTP**, then assemble the stack in **Reticulum** | Registry-only action builds and a deployable image set. | The actions use the published npm versions. Run clean installs, builds, tests and lint. |
 
 **Sculptor can build alongside step 2.** Its file queries use Sagittarius directly. The
 current implementation needs no new Pictor, frontend Tucana or GraphQL types package
@@ -61,15 +61,12 @@ the gateway, Aquila, Taurus in dynamic mode and Sculptor.
 ```sh
 set -e
 (cd hercules/ts && npm ci && npm run build && npm test)
-(cd centaurus && node scripts/prepare-file-sdk.mjs ../hercules/ts)
 for action in s3 slack smtp; do
-  (cd "centaurus/actions/$action-action" && npm install && npm run build)
+  (cd "centaurus/actions/$action-action" && npm ci && npm run build && npm test)
 done
 ```
 
-Repacking SDKs can change tarball integrity hashes. Start from fresh action directories
-and refresh locks before a Docker build. The current action lint findings still need
-review. See the [migration guide](https://github.com/code0-tech/centaurus/blob/feat/file-system/docs/file-migration.md)
+The current action lint findings still need review. See the [migration guide](https://github.com/code0-tech/centaurus/blob/feat/file-system/docs/file-migration.md)
 for compatibility checks and the remaining actions.
 
 ### Python SDK
